@@ -2,97 +2,141 @@
 
 A full-stack MERN placement management portal that helps students discover placement opportunities based on coding-platform progress and helps placement administrators manage jobs, applicants, students, and coding contests.
 
-> **Project status:** Demonstration/prototype. Review the limitations below before using it for an official university placement process.
+**Project Status:** Demonstration / Prototype
 
-## Contents
+## Table of Contents
 
-- [Overview](#overview)
-- [Features](#features)
-- [Technology stack](#technology-stack)
-- [How it works](#how-it-works)
-- [Project structure](#project-structure)
-- [Requirements](#requirements)
-- [Run locally](#run-locally)
-- [Environment variables](#environment-variables)
-- [Tests and production build](#tests-and-production-build)
-- [API overview](#api-overview)
-- [Screenshots](#screenshots)
-- [Important limitations and security](#important-limitations-and-security)
+1. Overview
+2. Features
+3. Technology Stack
+4. CodeZero Development Workflow
+5. How It Works
+6. Project Structure
+7. Requirements
+8. Run Locally
+9. Environment Variables
+10. Tests and Production Build
+11. API Overview
+12. Limitations and Security
 
-## Overview
+## 1. Overview
 
 Traditional placement workflows can involve scattered student records and manual eligibility checks. This project provides a shared portal for students and placement administrators.
 
-The eligibility service uses successfully synchronized LeetCode and CodeChef problem counts as its coding-practice measure. Job requirements can also include a minimum CGPA, allowed branches, and an application deadline. A student's counts are not accepted as current verified sync data unless the stored sync status matches the currently linked username.
+The portal uses synchronized LeetCode and CodeChef problem counts as its coding-practice measure. Job requirements can also include minimum CGPA, eligible branches, and application deadlines.
 
-## Features
+Students can view eligible opportunities, apply for jobs, track application status, and participate in coding contests. Administrators can manage placement opportunities, review applicants, rank students, and manage contests.
 
-### Student
-- Register and sign in.
-- View a student dashboard.
-- Link LeetCode, CodeChef, and HackerRank handles.
-- Synchronize supported coding statistics (LeetCode and CodeChef).
-- View jobs with eligibility results and the reason(s) a requirement is not met.
-- Apply to an eligible job and view application status.
+## 2. Features
+
+### Student Features
+
+- Student registration and login.
+- Personalized student dashboard.
+- Link LeetCode, CodeChef, and HackerRank usernames.
+- Synchronize supported coding statistics from LeetCode and CodeChef.
+- View placement opportunities with eligibility results.
+- Understand why job eligibility requirements are not met.
+- Apply for eligible jobs.
+- Track submitted applications and application status.
 - View coding contests, contest details, submissions, and leaderboards.
-- Use the in-browser resume keyword comparison tool with pasted text or TXT/MD files.
+- Resume keyword comparison using pasted text or TXT/MD files.
 
-### Administrator
-- Sign in to protected administrator pages.
+### Administrator Features
+
+- Secure administrator login.
 - Create, edit, and delete placement jobs.
-- Configure minimum solved-problem count, minimum CGPA, eligible branches, and deadline.
-- View students ranked by synchronized LeetCode + CodeChef solved counts.
-- View applicants for a job, including the saved count at application time and the current synchronized count.
-- Update application status (applied, shortlisted, or rejected).
+- Configure minimum solved-problem count.
+- Configure minimum CGPA and eligible branches.
+- Set application deadlines.
+- View students ranked by synchronized LeetCode and CodeChef solved counts.
+- Review applicants for individual jobs.
+- Compare saved problem counts at application time with current synchronized counts.
+- Update application status to Applied, Shortlisted, or Rejected.
 - Create and manage coding contests, questions, test cases, schedules, and points.
 
-## Technology stack
+## 3. Technology Stack
 
 | Layer | Technologies |
 |---|---|
 | Frontend | React 18, Vite, React Router, Axios |
-| UI and charts | Tailwind CSS, Lucide React, Recharts |
+| UI and Charts | Tailwind CSS, Lucide React, Recharts |
 | Backend | Node.js, Express |
 | Database | MongoDB, Mongoose |
 | Authentication | JSON Web Tokens, bcryptjs |
-| Validation and middleware | Zod, Helmet, CORS, express-rate-limit |
-| Scheduled synchronization | node-cron |
-| Tests | Node.js built-in test runner |
-| Optional code judging | External HTTPS Judge0-compatible service |
+| Validation and Middleware | Zod, Helmet, CORS, express-rate-limit |
+| Scheduled Synchronization | node-cron |
+| Testing | Node.js built-in test runner |
+| Optional Code Judging | External HTTPS Judge0-compatible service |
 
-## How it works
+## 4. CodeZero Development Workflow
 
-### Student workflow
+CodeZero was used as part of the development and project-review workflow.
+
+The CodeZero workspace was used to initiate analysis of the existing MERN application and understand its structure.
+
+The development workflow included:
+
+- Reviewing the existing project structure.
+- Understanding the React frontend and its page organization.
+- Examining the Express backend, API routes, and MongoDB models.
+- Understanding how frontend requests connect to backend services.
+- Organizing code-review and testing tasks.
+- Reviewing the project before preparing the GitHub submission.
+
+The application was also run and checked manually to review the student and administrator workflows.
+
+**Development Responsibility:** CodeZero was used as a supporting development workspace. Project implementation, review, and validation remain the developer's responsibility.
+
+## 5. How It Works
+
+### Student Workflow
 
 1. A student registers or signs in.
-2. The student opens the accounts/profile area and enters coding-platform handles.
-3. The student starts synchronization. The backend fetches LeetCode and CodeChef statistics and records the handle and sync timestamp associated with the fetched data.
-4. The jobs page displays each job's eligibility. The eligibility check considers:
+2. The student opens the accounts/profile area and enters coding-platform usernames.
+3. The student starts statistics synchronization.
+4. The backend fetches supported LeetCode and CodeChef statistics and records the associated handle and synchronization timestamp.
+5. The jobs page displays placement opportunities and their eligibility results.
+6. Eligibility considers:
    - Combined successfully synchronized LeetCode and CodeChef solved count.
    - Minimum CGPA, if configured.
    - Branch restrictions, if configured.
    - Whether the application deadline is still open.
-5. An eligible student applies. Duplicate applications are rejected by the backend.
-6. The student can review their submitted applications and their statuses.
+7. Eligible students can apply for jobs.
+8. Students can review submitted applications and their statuses.
 
-### Administrator workflow
+Duplicate applications are rejected by the backend.
+
+### Administrator Workflow
 
 1. The administrator signs in using the seeded administrator account.
-2. The administrator creates a job and sets its eligibility rules and deadline.
-3. The administrator reviews the student list and job applicants. Student ranking is based on synchronized LeetCode + CodeChef counts.
-4. The administrator updates application statuses.
-5. The administrator can also create and publish contests from the contest studio.
+2. The administrator creates a placement job.
+3. The administrator configures eligibility rules and application deadlines.
+4. The administrator reviews the student list and job applicants.
+5. Students are ranked using synchronized LeetCode and CodeChef problem counts.
+6. The administrator updates application statuses.
+7. The administrator can also create and publish coding contests using the contest studio.
 
-### Eligibility calculation
+### Eligibility Calculation
 
-The backend counts LeetCode and CodeChef statistics only when the platform handle exists, the sync status is marked verified, the saved synced handle matches the current handle, and a sync timestamp exists. The two accepted counts are added together and compared with the job's `minSolved` value. CGPA, branch, and deadline checks are evaluated separately.
+The backend counts LeetCode and CodeChef statistics only when:
 
-In this code, `verified` indicates that a statistics fetch was recorded for the linked handle; it is **not proof of account ownership**.
+- A platform handle exists.
+- The synchronization status is marked verified.
+- The saved synchronized handle matches the currently linked handle.
+- A synchronization timestamp exists.
 
-## Project structure
+The accepted platform counts are combined and compared with the job's minimum solved-problem requirement.
+
+CGPA, branch restrictions, and application deadlines are evaluated separately.
+
+**Note:** In this implementation, verified indicates that a statistics fetch was recorded for the linked handle. It does not independently prove account ownership.
+
+## 6. Project Structure
 
 ```text
-placement-portal/
+Placement-Portal-2.0/
+│
 ├── client/
 │   ├── src/
 │   │   ├── api/                 # Axios API client
@@ -102,51 +146,61 @@ placement-portal/
 │   ├── .env.example
 │   ├── package.json
 │   └── vite.config.js
+│
 ├── server/
 │   ├── cron/                    # Scheduled statistics synchronization
 │   ├── middleware/              # Authentication and error handling
-│   ├── models/                  # Mongoose models
+│   ├── models/                  # MongoDB/Mongoose models
 │   ├── routes/                  # REST API routes
 │   ├── scripts/                 # Administrator/sample-data seed
-│   ├── services/                # Eligibility, stats fetch, code judge adapter
+│   ├── services/                # Eligibility, stats, code judge adapter
 │   ├── tests/                   # Eligibility tests
 │   ├── .env.example
 │   ├── package.json
 │   └── server.js
-├── screenshots/
+│
 ├── README.md
+├── UPGRADE_NOTES.md
 └── .gitignore
 ```
 
-## Requirements
+## 7. Requirements
 
-- Node.js 20 or later (Node.js 20+ recommended).
+Before running the project, install:
+
+- Node.js 20 or later.
 - npm.
-- A MongoDB database: local MongoDB or a MongoDB Atlas connection string.
-- Internet access for supported coding-platform statistics fetches.
+- MongoDB locally or a MongoDB Atlas database.
+- Internet access for supported coding-platform statistics synchronization.
 
-## Run locally
+## 8. Run Locally
 
-Open the project root (`placement-portal`) in VS Code.
+Open the project root in VS Code.
 
-### 1. Configure the backend
+### Step 1: Configure the Backend
 
-Create a private environment file by copying the example:
+Create a private environment file from the example.
 
-**Windows PowerShell**
+**Windows PowerShell:**
+
 ```powershell
 Copy-Item server/.env.example server/.env
 ```
 
-Edit `server/.env` and set at least:
-- `MONGO_URI` — your MongoDB connection string.
-- `JWT_SECRET` — a long, random secret.
-- `ADMIN_EMAIL` — administrator login email.
-- `ADMIN_PASSWORD` — a strong administrator password.
+Open `server/.env` and configure:
 
-Keep this file private. Do not commit it.
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_long_random_secret
+CLIENT_URL=http://localhost:5173
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_strong_admin_password
+```
 
-### 2. Install backend dependencies and seed the administrator
+Keep this file private. Never upload it to GitHub.
+
+### Step 2: Install Backend Dependencies
 
 ```powershell
 cd server
@@ -154,9 +208,9 @@ npm install
 npm run seed
 ```
 
-The seed script creates or updates the administrator account using `ADMIN_EMAIL` and `ADMIN_PASSWORD`. It also inserts its sample jobs only when the jobs collection is empty.
+The seed script creates or updates the administrator account using the configured administrator credentials. It also inserts sample jobs only when the jobs collection is empty.
 
-### 3. Start the backend
+### Step 3: Start the Backend
 
 From the `server` directory:
 
@@ -164,7 +218,9 @@ From the `server` directory:
 npm run dev
 ```
 
-The API listens on port `5000` by default. The health endpoint is:
+The API listens on port 5000 by default.
+
+Health endpoint:
 
 ```text
 http://localhost:5000/api/health
@@ -173,12 +229,14 @@ http://localhost:5000/api/health
 Expected response:
 
 ```json
-{"ok":true}
+{
+  "ok": true
+}
 ```
 
-### 4. Install and start the frontend
+### Step 4: Install and Start the Frontend
 
-Open a **second terminal** at the project root:
+Open another terminal at the project root:
 
 ```powershell
 cd client
@@ -186,45 +244,60 @@ npm install
 npm run dev
 ```
 
-Open the local Vite URL shown in the terminal (normally `http://localhost:5173`).
+Open the local Vite URL displayed in the terminal. Normally:
 
-The frontend uses `http://localhost:5000/api` as its development API URL by default. If you need to override it, copy `client/.env.example` to `client/.env` and set `VITE_API_URL`.
+```text
+http://localhost:5173
+```
 
-## Environment variables
+The frontend uses `http://localhost:5000/api` as its default development API URL.
 
-### Backend (`server/.env`)
+To override it, copy `client/.env.example` to `client/.env` and configure `VITE_API_URL`.
 
-| Variable | Purpose |
-|---|---|
-| `PORT` | Backend port; defaults to `5000` |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret used to sign authentication tokens |
-| `CLIENT_URL` | Allowed frontend origin(s), comma-separated when needed |
-| `ADMIN_EMAIL` | Email for the seeded administrator |
-| `ADMIN_PASSWORD` | Password for the seeded administrator |
-| `JUDGE0_URL` | Optional HTTPS URL for a Judge0-compatible service |
-| `JUDGE0_API_KEY` | Optional API key for that external judge |
+## 9. Environment Variables
 
-### Frontend (`client/.env`)
+### Backend: `server/.env`
 
 | Variable | Purpose |
 |---|---|
-| `VITE_API_URL` | Backend API base URL, including `/api` |
+| PORT | Backend port; defaults to 5000 |
+| MONGO_URI | MongoDB connection string |
+| JWT_SECRET | Secret used to sign authentication tokens |
+| CLIENT_URL | Allowed frontend origin |
+| ADMIN_EMAIL | Email for the seeded administrator |
+| ADMIN_PASSWORD | Password for the seeded administrator |
+| JUDGE0_URL | Optional HTTPS URL for a Judge0-compatible service |
+| JUDGE0_API_KEY | Optional API key for the external judge |
 
-Only example files are included in this repository. Create your own local `.env` files from the examples. Never put secrets in frontend variables; Vite variables are exposed to the browser bundle.
+### Frontend: `client/.env`
 
-## Tests and production build
+| Variable | Purpose |
+|---|---|
+| VITE_API_URL | Backend API base URL, including `/api` |
 
-Run the backend tests:
+Only example environment files are included in this repository. Create private local `.env` files from the examples.
+
+Never put secrets in frontend environment variables because Vite variables are exposed to the browser bundle.
+
+## 10. Tests and Production Build
+
+### Run Backend Tests
 
 ```powershell
 cd server
 npm test
 ```
 
-**Validation note for this supplied snapshot:** the included test file contains 11 cases. Running `node --test` against the extracted backend produced 9 passing and 2 failing tests. Both failures are in test fixture expectations/data: the missing-sync-timestamp case expects 50 remaining problems although both platform counts are rejected (the result is 250); the CGPA boundary fixture stores platform handles as objects although the eligibility service expects handle strings. The application logic has not been changed in this GitHub-ready copy. Review or correct those test fixtures before treating the full suite as passing.
+**Current Validation Note:** The supplied project snapshot contains 11 test cases. The recorded test run produced 9 passing and 2 failing tests.
 
-Create a production frontend build:
+The two failures involve test fixture expectations/data:
+
+- The missing-sync-timestamp case expects 50 remaining problems although both platform counts are rejected.
+- The CGPA boundary fixture stores platform handles as objects, whereas the eligibility service expects handle strings.
+
+These test results should be reviewed before treating the complete test suite as passing.
+
+### Create a Frontend Production Build
 
 ```powershell
 cd client
@@ -232,49 +305,46 @@ npm install
 npm run build
 ```
 
-The Vite build output is written to `client/dist/`. Generated build output is excluded from this source repository.
+The production build is generated in:
 
-## API overview
+```text
+client/dist/
+```
+
+Generated build output is excluded from this source repository.
+
+## 11. API Overview
 
 All API routes are mounted under `/api`.
 
-| Area | Base path | Purpose |
+| Area | Base Path | Purpose |
 |---|---|---|
 | Health | `GET /api/health` | Service health check |
 | Authentication | `/api/auth` | Student registration and login |
-| Profile | `/api/profile` | Current profile, coding handles, statistics sync |
+| Profile | `/api/profile` | Profile, coding handles, statistics synchronization |
 | Jobs | `/api/jobs` | Eligible jobs, job administration, applications, applicants |
 | Applications | `/api/applications` | Student application list and administrator status updates |
-| Admin | `/api/admin` | Student listing/ranking |
+| Admin | `/api/admin` | Student listing and ranking |
 | Contests | `/api/contests` | Contest management, submissions, and leaderboards |
 
 Protected routes require a valid bearer token. Administrator-only operations require an administrator account.
 
-## Screenshots
+## 12. Limitations and Security
 
-The uploaded project archive did not contain application screenshots, so no screenshots have been fabricated or inserted. Add genuine screenshots captured from the running application to this folder, then embed them here. Suggested captures:
+- Never commit `server/.env`, `client/.env`, API keys, database credentials, or real passwords.
+- Use a strong administrator password and JWT secret.
+- Coding profile ownership is not independently verified. A successful statistics fetch does not prove account ownership.
+- LeetCode's GraphQL endpoint is unofficial, and the CodeChef parser depends on the site's page structure. External changes or rate limits may affect synchronization.
+- HackerRank handles can be stored, but automatic HackerRank statistics synchronization is not implemented in the current sync service. Eligibility uses LeetCode and CodeChef counts.
+- Contest code execution is optional and disabled until configured. Student code is sent to a separately configured HTTPS Judge0-compatible service; it is not executed inside the Express server.
+- Resume comparison is a local keyword-matching heuristic, not an ATS score, AI assessment, or hiring recommendation.
+- Scheduled tasks depend on the backend process remaining active.
+- This project is a demonstration prototype, not a production-ready university placement platform.
 
-- `screenshots/student-dashboard.png`
-- `screenshots/eligible-jobs.png`
-- `screenshots/student-applications.png`
-- `screenshots/admin-jobs.png`
-- `screenshots/admin-applicants.png`
-- `screenshots/contest-studio.png`
+Before institutional use, add account-ownership verification, a security review, stronger audit controls, monitoring, privacy and retention policies, load testing, and comprehensive API and contest tests.
 
-Example Markdown once a real screenshot has been added:
+---
 
-```md
-![Student dashboard](screenshots/student-dashboard.png)
-```
+**Placement Portal 2.0 — Full-Stack MERN Project**
 
-## Important limitations and security
-
-- **Keep secrets private.** Never commit `server/.env`, `client/.env`, API keys, database credentials, or real passwords. The `.gitignore` excludes local environment files.
-- **Use a strong administrator password and JWT secret.** The example values are placeholders and must be replaced locally.
-- **Coding profile ownership is not independently verified.** A successful fetch is recorded as a verified sync for that handle, but this does not prove that the student owns the account.
-- **External platform integrations can change.** LeetCode's GraphQL endpoint is unofficial, and the CodeChef parser depends on the site's page structure. Requests may be rate-limited or break if those services change.
-- **HackerRank handle is stored, but automatic HackerRank statistics are not implemented in the current sync service.** Eligibility uses LeetCode and CodeChef counts.
-- **Contest code execution is optional and disabled until configured.** Student code is sent to a separately configured HTTPS Judge0-compatible service; it is not executed inside the Express server. Configure and security-test the judge before enabling submissions. Without it, contest browsing and administration can still be used, but code submissions will not run.
-- **Resume comparison is a local heuristic.** It compares extracted/pasted text against job-description keywords. It is not an ATS score, an AI assessment, or a hiring recommendation. TXT and MD uploads are supported by the current interface; PDF/DOCX content can be pasted as text.
-- **Scheduled tasks depend on the backend process staying active.** A sleeping or stopped host may miss scheduled synchronization.
-- This is a project prototype, not a production-ready university placement platform. Before institutional use, add account-ownership verification, security review, stronger audit controls, monitoring, privacy/retention policies, load testing, and comprehensive API/contest tests.
+Developed as a student placement management solution using React, Node.js, Express, and MongoDB.
